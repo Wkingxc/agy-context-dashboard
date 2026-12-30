@@ -166,6 +166,11 @@ test('quotaRingView reports dual half-ring metadata and independent per-window a
   assert.equal(weeklyOnly.dual,false);
   assert.equal(weeklyOnly.fiveLevel,null);
   assert.equal(weeklyOnly.weekLevel,'ok');
+  const weeklyMode=view(0.18,0.82,'weekly');
+  assert.equal(weeklyMode.dual,false,'weekly display mode keeps the single full ring even when 5h is also present');
+  assert.equal(weeklyMode.show,'weekly');
+  assert.equal(weeklyMode.arcValue,0.82);
+  assert.equal(weeklyMode.level,'ok');
 });
 
 test('left-mounted dual-half-ring markup, Claude orange theme token and Trusted Types compatibility',async()=>{

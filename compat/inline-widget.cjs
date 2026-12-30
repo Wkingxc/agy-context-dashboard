@@ -1374,7 +1374,9 @@ module.exports = function installAgPulseInlineWidget() {
         result=Math.ceil(Math.max(parseFloat(css.minWidth)||0,kidsWidth+pad));
       }
     }else{
-      result=Math.ceil(Math.max(el.scrollWidth,el.getBoundingClientRect().width+deficit));
+      const rectW=el.getBoundingClientRect().width;
+      const clipped=['hidden','clip','scroll','auto'].includes(css.overflowX);
+      result=Math.ceil(Math.max(clipped?el.scrollWidth:rectW,rectW+deficit));
     }
     if(css.maxWidth&&css.maxWidth.endsWith('px')){
       const maxW=parseFloat(css.maxWidth);
@@ -1405,7 +1407,17 @@ module.exports = function installAgPulseInlineWidget() {
     if(baseline.icons.some(({icon,width})=>icon.isConnected&&icon.getBoundingClientRect().width<width-.5))return false;
     if(composer.kind==='main'&&!node.classList.contains('icons-only')&&!node.classList.contains('minimal-icon')){
       const trigger=currentModelTrigger();
-      if(effectiveModelDeficit(composer.branch,trigger)>0.5)return false;
+      if(effectiveModelDeficit(composer.branch,trigger)>0.5){
+        const barLeft=node.getBoundingClientRect().left;
+        let contentRight=trigger?.isConnected?trigger.getBoundingClientRect().right:0;
+        for(const child of composer.branch.children){
+          if(child===node||child===leftNode||isPulseBar(child)||!child.getClientRects().length)continue;
+          const cs=getComputedStyle(child);
+          if(cs.display==='none'||cs.visibility==='hidden'||['absolute','fixed'].includes(cs.position))continue;
+          contentRight=Math.max(contentRight,child.getBoundingClientRect().right);
+        }
+        if(!(contentRight>0&&barLeft-contentRight>12))return false;
+      }
     }
     if(composer.kind==='ide'&&composer.branch.getBoundingClientRect().width<baseline.reserve-1)return false;
     if(composer.kind==='subagent'){

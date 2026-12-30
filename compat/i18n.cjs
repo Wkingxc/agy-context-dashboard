@@ -11000,7 +11000,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
     const arcValue=show==='5h'?fv:show==='weekly'?wv:null;
     const levelOf=v=>v===null?'unknown':v<=0.10?'danger':v<=0.25?'warn':'ok';
     const level=levelOf(arcValue);
-    const dual=Boolean(five&&week);
+    const dual=mode!=='weekly'&&Boolean(five&&week);
     const fiveLevel=five?levelOf(fv):null;
     const weekLevel=week?levelOf(wv):null;
     let dot=null;
