@@ -83,7 +83,7 @@ test('the same group renders differently per quotaDisplay mode',()=>{
   assert.equal(view(0.6,0.2,'compact').show,'5h');
   const language=create('en');
   assert.equal(language.normalizeQuotaDisplay('both'),'both');assert.equal(language.normalizeQuotaDisplay('auto'),'auto');assert.equal(language.normalizeQuotaDisplay('compact'),'compact');assert.equal(language.normalizeQuotaDisplay('weekly'),'weekly');
-  for(const invalid of [null,undefined,'dot','','BOTH'])assert.equal(language.normalizeQuotaDisplay(invalid),'both');
+  for(const invalid of [null,undefined,'dot','','BOTH'])assert.equal(language.normalizeQuotaDisplay(invalid),'weekly');
 });
 
 test('quota ring copy exists in all three locales with remaining semantics',()=>{
@@ -116,7 +116,7 @@ test('quota display controller saves choices, ignores stale polls and keeps a fa
     await new Promise(resolve=>setTimeout(resolve,2));if(fail)throw new Error('Disk unavailable');return {language:null,quotaDisplay:input.quotaDisplay,revision:++revision};
   }});
   assert.equal(controller.value,'compact','A cached choice paints before the first preference read');
-  controller.sync({language:null,quotaDisplay:null,revision:1});assert.equal(controller.value,'both');
+  controller.sync({language:null,quotaDisplay:null,revision:1});assert.equal(controller.value,'weekly');
   await controller.choose('compact');assert.equal(controller.value,'compact');assert.equal(controller.error,false);
   controller.sync({language:null,quotaDisplay:'auto',revision:1});assert.equal(controller.value,'compact','A stale poll cannot undo a newer choice');
   fail=true;await controller.choose('auto');assert.equal(controller.value,'auto');assert.equal(controller.error,true);

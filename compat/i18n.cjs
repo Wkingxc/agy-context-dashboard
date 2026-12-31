@@ -10255,12 +10255,12 @@ module.exports = function createDashboardI18n(initialLanguage) {
   const CACHE_HIT_TIERS=[false,true];
   function normalizeSpeedStyle(value){return SPEED_STYLES.includes(value)?value:'minimal';}
   function normalizeUsageScope(value){return USAGE_SCOPES.includes(value)?value:'local';}
-  function normalizeQuotaDisplay(value){return QUOTA_DISPLAYS.includes(value)?value:'both';}
+  function normalizeQuotaDisplay(value){return QUOTA_DISPLAYS.includes(value)?value:'weekly';}
   function normalizeHostUiLocalization(value){return value===true;}
   function normalizeHostNativeChinese(value){return value===true;}
   function normalizeAutoExpandBlocks(value){return value===true;}
   function normalizeAutoExpandKinds(value){if(!Array.isArray(value))return [...DEFAULT_AUTO_EXPAND_KINDS];const set=new Set(value.filter(k=>AUTO_EXPAND_KINDS.includes(k)));return AUTO_EXPAND_KINDS.filter(k=>set.has(k));}
-  function normalizeInlineCacheHit(value){return value!==false;}
+  function normalizeInlineCacheHit(value){return value===true;}
   function normalizeCacheHitTiers(value){return value===true;}
   function normalizeStripMode(value){return STRIP_MODES.includes(value)?value:'full';}
   function normalizeBarPlacement(value){return BAR_PLACEMENTS.includes(value)?value:'inline';}
@@ -10307,7 +10307,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
     return {sync:ctrl.sync,choose:ctrl.choose,get scope(){return ctrl.value;},get error(){return ctrl.error;},dispose:ctrl.dispose};
   }
   function connectQuotaDisplay(options){
-    const ctrl=connectChoicePreference({key:'quotaDisplay',allowed:QUOTA_DISPLAYS,fallback:'both',...options});
+    const ctrl=connectChoicePreference({key:'quotaDisplay',allowed:QUOTA_DISPLAYS,fallback:'weekly',...options});
     return {sync:ctrl.sync,choose:ctrl.choose,get value(){return ctrl.value;},get error(){return ctrl.error;},dispose:ctrl.dispose};
   }
   function connectHostUiLocalization(options){
@@ -10400,11 +10400,11 @@ module.exports = function createDashboardI18n(initialLanguage) {
     return {sync,choose,get kinds(){return [...current];},get error(){return error;},dispose(){disposed=true;}};
   }
   function normalizeCacheChipMode(value,legacyInlineCacheHit){
-    return CACHE_CHIP_MODES.includes(value)?value:(legacyInlineCacheHit===false?'tokens':'both');
+    return CACHE_CHIP_MODES.includes(value)?value:(legacyInlineCacheHit===true?'both':'tokens');
   }
   function connectInlineCacheHit(options){
-    const ctrl=connectChoicePreference({key:'inlineCacheHit',allowed:INLINE_CACHE_HITS,fallback:true,...options});
-    return {sync:ctrl.sync,choose:value=>ctrl.choose(value===true),get enabled(){return ctrl.value!==false;},get error(){return ctrl.error;},dispose:ctrl.dispose};
+    const ctrl=connectChoicePreference({key:'inlineCacheHit',allowed:INLINE_CACHE_HITS,fallback:false,...options});
+    return {sync:ctrl.sync,choose:value=>ctrl.choose(value===true),get enabled(){return ctrl.value===true;},get error(){return ctrl.error;},dispose:ctrl.dispose};
   }
   function connectCacheChipMode({write,initial=null,cache=()=>{},changed=()=>{}}){
     let current=normalizeCacheChipMode(initial),epoch=0,writes=0,revision=-1,error=false,disposed=false,queue=Promise.resolve();
@@ -10580,11 +10580,11 @@ module.exports = function createDashboardI18n(initialLanguage) {
     const ctrl=connectChoicePreference({key:'cacheHitTiers',allowed:CACHE_HIT_TIERS,fallback:false,...options});
     return {sync:ctrl.sync,choose:value=>ctrl.choose(value===true),get enabled(){return ctrl.value===true;},get error(){return ctrl.error;},dispose:ctrl.dispose};
   }
-  const BAR_CARDS=['speed','cache','quota','context'];
+  const BAR_CARDS=['speed','context','cache','quota'];
   const CONTEXT_CHIP_MODES=['rounds','label','compact'];
   const normalizeBarOrder=value=>Array.isArray(value)&&value.length===BAR_CARDS.length&&new Set(value).size===BAR_CARDS.length&&value.every(k=>BAR_CARDS.includes(k))?[...value]:[...BAR_CARDS];
   const normalizeBarHidden=value=>Array.isArray(value)&&value.length<BAR_CARDS.length&&new Set(value).size===value.length&&value.every(k=>BAR_CARDS.includes(k))?[...value]:[];
-  const normalizeContextChipMode=value=>CONTEXT_CHIP_MODES.includes(value)?value:'rounds';
+  const normalizeContextChipMode=value=>CONTEXT_CHIP_MODES.includes(value)?value:'label';
   function connectBarPreferences({write,initial=null,cache=()=>{},changed=()=>{}}){
     let order=normalizeBarOrder(initial?.order),hidden=normalizeBarHidden(initial?.hidden),contextChipMode=normalizeContextChipMode(initial?.contextChipMode);
     let epoch=0,writes=0,revision=-1,error=false,disposed=false,queue=Promise.resolve();
@@ -10624,7 +10624,7 @@ module.exports = function createDashboardI18n(initialLanguage) {
       });
       queue=pending;return pending;
     }
-    const reset=()=>update({barOrder:[...BAR_CARDS],barHidden:[],contextChipMode:'rounds'});
+    const reset=()=>update({barOrder:[...BAR_CARDS],barHidden:[],contextChipMode:'label'});
     return {sync,update,reset,get order(){return [...order];},get hidden(){return [...hidden];},get contextChipMode(){return contextChipMode;},get error(){return error;},dispose(){disposed=true;}};
   }
   // Straight-segment sparkline with an end point for the minimal style. Pure

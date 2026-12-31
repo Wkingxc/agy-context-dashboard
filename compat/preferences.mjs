@@ -24,7 +24,7 @@ export function validateAutoRelaunchDebug(value) {
 function storedAutoRelaunchDebug(value) {
   return typeof value==='boolean'?value:undefined;
 }
-export const BAR_CARDS=['speed','cache','quota','context'];
+export const BAR_CARDS=['speed','context','cache','quota'];
 export const CONTEXT_CHIP_MODES=['rounds','label','compact'];
 export const AUTO_EXPAND_KINDS=['hooks','work','tools','commands','thinking'];
 export const DEFAULT_AUTO_EXPAND_KINDS=['hooks','work','tools','commands'];

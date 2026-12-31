@@ -2287,8 +2287,8 @@ module.exports = function installAgPulseInlineWidget() {
       void barColorsPref.reset();
       void cacheHitTone.choose('accent');
       void cacheHitTiers.choose(false);
-      void cacheChipMode.choose('both');
-      void quotaDisplay.choose('both');
+      void cacheChipMode.choose('tokens');
+      void quotaDisplay.choose('weekly');
       void speedStyle.choose('minimal');
       void barPlacement.choose('inline');
       void quotaMount.choose('bar');

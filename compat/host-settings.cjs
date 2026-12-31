@@ -530,9 +530,9 @@ module.exports = function createHostSettings({
     void barColorsPref?.reset?.();
     void cacheHitTone?.choose?.('accent');
     void cacheHitTiers?.choose?.(false);
-    if (cacheChipMode?.choose) void cacheChipMode.choose('both');
-    else void inlineCacheHit?.choose?.(true);
-    void quotaDisplay?.choose?.('both');
+    if (cacheChipMode?.choose) void cacheChipMode.choose('tokens');
+    else void inlineCacheHit?.choose?.(false);
+    void quotaDisplay?.choose?.('weekly');
     void speedStyle?.choose?.('minimal');
     void barPlacement?.choose?.('inline');
     void quotaMount?.choose?.('bar');
@@ -1878,7 +1878,7 @@ module.exports = function createHostSettings({
     const order = barPrefs?.order || ['speed', 'cache', 'quota', 'context'];
     const hiddenArr = barPrefs?.hidden || [];
     const hiddenSet = new Set(hiddenArr);
-    const ctxMode = barPrefs?.contextChipMode || 'rounds';
+    const ctxMode = barPrefs?.contextChipMode || 'label';
     const colors = barColorsPref?.colors || {};
     const activeScheme = panelHost?.dataset?.pulseTheme || 'dark';
     const err = errorMessage();
@@ -2155,7 +2155,7 @@ module.exports = function createHostSettings({
       }
       addRow(secCore, t('autoExpandKinds'), kindWrap, t('autoExpandKindsHint'), 'autoExpandKinds');
     }
-    const curCacheChipMode = cacheChipMode?.value || (inlineCacheHit?.enabled === false ? 'tokens' : 'both');
+    const curCacheChipMode = cacheChipMode?.value || (inlineCacheHit?.enabled === true ? 'both' : 'tokens');
     const chooseCacheMode = mode => (cacheChipMode?.choose ? cacheChipMode.choose(mode) : inlineCacheHit?.choose?.(mode !== 'tokens'));
     addRow(
       secCore,

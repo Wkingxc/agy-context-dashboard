@@ -90,7 +90,7 @@ test('PreferencesStore omits bar preferences by default and persists valid barOr
   assert.equal(Object.hasOwn(recovered, 'barOrder'), false);
   assert.equal(Object.hasOwn(recovered, 'barHidden'), false);
   assert.equal(Object.hasOwn(recovered, 'contextChipMode'), false);
-  assert.deepEqual(BAR_CARDS, ['speed', 'cache', 'quota', 'context']);
+  assert.deepEqual(BAR_CARDS, ['speed', 'context', 'cache', 'quota']);
   assert.deepEqual(CONTEXT_CHIP_MODES, ['rounds', 'label', 'compact']);
 });
 
@@ -133,23 +133,23 @@ test('i18n exposes trilingual bar customization copy and connectBarPreferences h
     changed: () => { changes++; },
   });
 
-  assert.deepEqual(ctrl.order, ['speed', 'cache', 'quota', 'context']);
+  assert.deepEqual(ctrl.order, ['speed', 'context', 'cache', 'quota']);
   assert.deepEqual(ctrl.hidden, []);
-  assert.equal(ctrl.contextChipMode, 'rounds');
+  assert.equal(ctrl.contextChipMode, 'label');
 
   // Guard: refusing to hide all 4 chips
   await ctrl.update({ barHidden: ['speed', 'cache', 'quota', 'context'] });
   assert.deepEqual(ctrl.hidden, []);
 
   // Valid update
-  await ctrl.update({ barOrder: ['context', 'speed', 'cache', 'quota'], barHidden: ['quota'], contextChipMode: 'label' });
+  await ctrl.update({ barOrder: ['context', 'speed', 'cache', 'quota'], barHidden: ['quota'], contextChipMode: 'rounds' });
   assert.equal(ctrl.error, false);
-  assert.deepEqual(cached, { order: ['context', 'speed', 'cache', 'quota'], hidden: ['quota'], contextChipMode: 'label' });
+  assert.deepEqual(cached, { order: ['context', 'speed', 'cache', 'quota'], hidden: ['quota'], contextChipMode: 'rounds' });
   assert.ok(changes >= 1);
 
   // Stale revision cannot overwrite newer local state
-  ctrl.sync({ barOrder: ['speed', 'cache', 'quota', 'context'], barHidden: [], contextChipMode: 'compact', revision: 1 });
-  assert.equal(ctrl.contextChipMode, 'label');
+  ctrl.sync({ barOrder: ['speed', 'context', 'cache', 'quota'], barHidden: [], contextChipMode: 'compact', revision: 1 });
+  assert.equal(ctrl.contextChipMode, 'rounds');
 
   // Write failure retains optimistic state with error flag
   shouldFail = true;
@@ -161,8 +161,8 @@ test('i18n exposes trilingual bar customization copy and connectBarPreferences h
   shouldFail = false;
   await ctrl.reset();
   assert.equal(ctrl.error, false);
-  assert.deepEqual(ctrl.order, ['speed', 'cache', 'quota', 'context']);
+  assert.deepEqual(ctrl.order, ['speed', 'context', 'cache', 'quota']);
   assert.deepEqual(ctrl.hidden, []);
-  assert.equal(ctrl.contextChipMode, 'rounds');
+  assert.equal(ctrl.contextChipMode, 'label');
   ctrl.dispose();
 });
